@@ -247,6 +247,18 @@ def load_previous_iteration(workspace: Path) -> dict[str, dict]:
     return result
 
 
+def json_for_inline_script(data: object) -> str:
+    """Serialize data safely for embedding in an inline script tag."""
+    return (
+        json.dumps(data)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
 def generate_html(
     runs: list[dict],
     skill_name: str,
@@ -276,7 +288,7 @@ def generate_html(
     if benchmark:
         embedded["benchmark"] = benchmark
 
-    data_json = json.dumps(embedded)
+    data_json = json_for_inline_script(embedded)
 
     return template.replace("/*__EMBEDDED_DATA__*/", f"const EMBEDDED_DATA = {data_json};")
 
